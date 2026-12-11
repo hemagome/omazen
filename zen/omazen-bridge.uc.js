@@ -374,7 +374,10 @@
   function scheduleChromeDiagnostic(palette, attempt = 0) {
     const delay = CSS_DIAGNOSTIC_DELAYS[Math.min(attempt, CSS_DIAGNOSTIC_DELAYS.length - 1)];
     scheduleDiagnostic(() => {
-      const primary = getComputedStyle(document.documentElement)
+      // Zen 1.26b may pin the root's accent inline in unsynced windows such as
+      // Little Zen; Omazen re-declares it on the root's children, so probe the
+      // body. Without the stylesheet it still inherits Zen's root value.
+      const primary = getComputedStyle(document.body ?? document.documentElement)
         .getPropertyValue("--zen-primary-color")
         .trim();
       if (primary === palette.accent) {

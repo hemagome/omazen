@@ -25,6 +25,11 @@ All notable changes to Omazen are documented here.
 
 - Keep the palette accent, toolbar text color and color scheme in unsynced
   windows, where Zen 1.26b sets them as inline `!important` root styles.
+- Probe the bridge's chrome stylesheet diagnostic on `<body>`, so Little Zen
+  windows no longer log a false error that `omazen doctor` reports as a
+  failure.
+- Install the versioned stylesheets and modules before the bridge, so a failed
+  profile update never leaves a new bridge pointing at missing files.
 - Pin classic scrollbars in the rendered-pixel smoke profile, since Zen 1.26b
   follows GTK overlay scrolling in headless captures.
 
