@@ -46,6 +46,43 @@
   scrollbar-color: var(--omazen-scrollbar-thumb) var(--omazen-scrollbar-track) !important;
 }
 
+/* Little Zen (Zen 1.26b+): compact link windows reuse navigator:browser chrome. */
+:root[data-omazen-enabled="true"] {
+  --zen-little-window-container-background: var(--omazen-background-light) !important;
+  --zen-little-window-open-background: var(--omazen-background-dark) !important;
+  --zen-little-window-open-shortcut-background: var(--omazen-background-light) !important;
+  --zen-little-window-open-color: var(--omazen-foreground) !important;
+  --zen-little-window-open-muted-color: var(--omazen-foreground-muted) !important;
+  --zen-little-window-open-shortcut-color: var(--omazen-foreground-muted) !important;
+  --zen-little-window-open-space-color: var(--omazen-accent) !important;
+}
+
+/*
+ * Zen 1.26b themes unsynced windows such as Little Zen with inline !important
+ * root properties, which no stylesheet can override on the root itself.
+ * Re-declare them one level down so the chrome inherits the active palette.
+ */
+:root[data-omazen-enabled="true"] > * {
+  --zen-primary-color: var(--omazen-accent) !important;
+  --toolbox-textcolor: var(--omazen-foreground) !important;
+}
+
+:root[data-omazen-enabled="true"][data-omazen-mode="dark"] > * {
+  --toolbar-color-scheme: dark !important;
+}
+
+:root[data-omazen-enabled="true"][data-omazen-mode="light"] > * {
+  --toolbar-color-scheme: light !important;
+}
+
+:root[data-omazen-enabled="true"] #zen-little-window-open-in-space {
+  border-color: var(--omazen-border) !important;
+}
+
+:root[data-omazen-enabled="true"] #zen-little-window-intro {
+  color: var(--omazen-accent-foreground) !important;
+}
+
 :root[data-omazen-enabled="true"] :is(
   #nav-bar,
   #TabsToolbar,

@@ -38,6 +38,11 @@ fi
 
 mkdir -p "$OUTPUT_DIR"
 mkdir -p "$TEST_ROOT/profile"
+# Zen 1.26b follows GTK overlay scrolling in headless captures, which hides the
+# scrollbar until it is scrolled. Pin classic scrollbars so the thumb pixel
+# checks the palette color rather than the desktop's scrolling mode.
+printf '%s\n' 'user_pref("widget.gtk.overlay-scrollbars.enabled", false);' \
+  >"$TEST_ROOT/profile/user.js"
 
 # Zen keeps the headless process alive after --screenshot has written the file.
 # timeout makes this deterministic while still treating a completed capture as

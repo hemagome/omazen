@@ -863,7 +863,7 @@ fn doctor(json: bool) -> Result<(), String> {
     }
     let zen_version = detect_zen_version(&paths.zen_program_dir);
     match zen_version.as_deref() {
-        Some(version @ ("1.24b" | "1.24.2b")) => {
+        Some(version @ ("1.24b" | "1.24.2b" | "1.26b")) => {
             report.pass(format!("Zen {version} (fully validated version)"))
         }
         Some(version) if version_at_least(version, "1.20") => report.warn(format!(
@@ -2135,15 +2135,8 @@ fn install_fx_profile_runtime(paths: &RuntimePaths, profile: &Path) -> Result<()
 }
 
 fn install_profile_files(paths: &RuntimePaths, profile: &Path) -> Result<(), String> {
-    for relative in PROFILE_FILES {
-        install_user_file(
-            paths,
-            &paths.project_root.join("zen").join(relative),
-            &profile.join("chrome/JS").join(relative),
-            0o644,
-            &paths.profile_manifest,
-        )?;
-    }
+    // Install what the bridge loads before the bridge itself, so a failed
+    // update never leaves a new bridge pointing at missing versioned files.
     let version = VERSION.trim_end();
     install_user_file(
         paths,
@@ -2162,7 +2155,18 @@ fn install_profile_files(paths: &RuntimePaths, profile: &Path) -> Result<(), Str
             .join(format!("omazen-content-v{version}.css")),
         0o644,
         &paths.profile_manifest,
-    )
+    )?;
+    // PROFILE_FILES lists the bridge first; reversed, the modules come first.
+    for relative in PROFILE_FILES.iter().rev() {
+        install_user_file(
+            paths,
+            &paths.project_root.join("zen").join(relative),
+            &profile.join("chrome/JS").join(relative),
+            0o644,
+            &paths.profile_manifest,
+        )?;
+    }
+    Ok(())
 }
 
 fn cleanup_obsolete_styles(paths: &RuntimePaths, profile: &Path) -> Result<(), String> {

@@ -29,29 +29,29 @@ Omarchy hook.
 
 | Target | Contract |
 |---|---|
-| Omarchy 4.5.0-3 / Quattro RS | Supported; locally validated 2026-11-12 with native Zen 1.24.2b-1 |
+| Omarchy 4.6.1-1 / Quattro | Supported; locally validated 2026-12-11 with native Zen 1.26b-1 |
+| Omarchy 4.5.0-3 / Quattro RS | Previously validated 2026-11-12; remains in the supported 4.x line |
 | Omarchy 4.0.6 / Quattro | Previously validated 2026-10-30; remains in the supported 4.x line |
 | Omarchy 3.x and earlier | Incompatible; rejected by `omazen setup` and `omazen doctor` |
-| `zen-browser-bin 1.24.2b-1` | Supported; locally validated 2026-11-12 with Omarchy 4.5.0-3 |
+| `zen-browser-bin 1.26b-1` | Supported; locally validated 2026-12-11 with Omarchy 4.6.1-1, including Little Zen windows; CI pin |
+| `zen-browser-bin 1.24.2b-1` | Previously validated 2026-11-12; remains recognized as supported |
 | `zen-browser-bin 1.24b-1` | Previously validated 2026-10-30; remains recognized as supported |
-| `zen-browser-bin 1.23.2b-1` | Previous validated browser; reported as a candidate by current Omazen releases |
 | Native `zen-browser-bin` Zen >= 1.20 | Compatibility candidate; `omazen doctor` warns unless it matches a fully validated version above |
 | Native Zen < 1.20 | Rejected by `omazen setup` and `omazen doctor` |
 
-The full live qualification recorded below was first performed on Omarchy
-`4.0.0-1`, then revalidated on Omarchy `4.0.6` with native Zen `1.24b` on
-2026-10-30. The current environment, Omarchy `4.5.0-3` with native Zen
-`1.24.2b-1`, passed the rendered-pixel smoke and compositor-backed integration
-on 2026-11-12, including live dark-to-light changes and disable/enable. This
-current run used the CSS contract checks for the empty-tab and pre-paint rules
-added in PR #5 and exercised the live Zen integration on this version. The
-compositor test does not assert a dedicated empty-tab pixel.
+The full live qualification was first performed on Omarchy `4.0.0-1`, then
+revalidated on Omarchy `4.0.6` with native Zen `1.24b` on 2026-10-30 and on
+Omarchy `4.5.0-3` with native Zen `1.24.2b-1` on 2026-11-12. The current
+environment, Omarchy `4.6.1-1` with native Zen `1.26b-1`, passed the
+rendered-pixel smoke and compositor-backed integration on 2026-12-11, including
+live dark-to-light changes and disable/enable. A dedicated disposable-profile
+probe also opened a Little Zen window and verified its computed colors and
+captures for dark, light and disabled states.
 
-Release `1.6.3` originally pinned `doctor` and the verified CI browser archive
-to Zen `1.24b`. The diagnostic now recognizes both `1.24b` and `1.24.2b` as
-fully validated; the CI archive remains pinned to `1.24b` pending a verified
-digest for the newer archive. Previous CLI releases, including `1.6.3`, still
-warn that Zen `1.24.2b` is a candidate until Omazen is rebuilt with this update.
+Release `1.6.5` recognizes `1.24b`, `1.24.2b` and `1.26b` as fully validated
+and pins the verified CI browser archive to Zen `1.26b`. Previous CLI releases,
+including `1.6.4`, warn that Zen `1.26b` is a candidate and do not theme Little
+Zen windows correctly.
 The candidate range is native `zen-browser-bin` Zen `>=1.20`; being in that
 range means setup may proceed, not that the version is stable or covered by the
 release guarantee.
@@ -95,11 +95,12 @@ The setup operation is idempotent. It reuses an intact compatible loader, update
 
 ## Selector maintenance
 
-Zen-specific selectors and `--zen-*` variables are not a stable public API. The existing CSS was checked against the installed 1.24b `browser/omni.ja`: all 19 referenced `--zen-*` variables remain present across its 36 `zen-styles` CSS files. The 2026-11-12 integration additionally ran against the installed 1.24.2b package and exercised the browser chrome and Settings rendering. A future Zen build may keep the bridge operational while individual surfaces stop matching. Compatibility updates should inspect the exact package's `zen-styles` files and extend CSS only under Omazen's scope attribute.
+Zen-specific selectors and `--zen-*` variables are not a stable public API. The existing CSS was checked against the installed 1.24b `browser/omni.ja`: all 19 referenced `--zen-*` variables remain present across its 36 `zen-styles` CSS files. The 2026-11-12 integration additionally ran against the installed 1.24.2b package and exercised the browser chrome and Settings rendering. On the installed 1.26b package, all 20 `--zen-*` variables referenced by the 1.6.4 stylesheets remain present across its 35 `zen-styles` CSS files. Its new `zen-little-window.css` adds the `--zen-little-window-*` color variables; with them, the 1.6.5 stylesheets reference 27 `--zen-*` variables, all present. A future Zen build may keep the bridge operational while individual surfaces stop matching. Compatibility updates should inspect the exact package's `zen-styles` files and extend CSS only under Omazen's scope attribute.
 
 ## Known product boundaries
 
-- Browser chrome, URL bar, tabs, sidebar, workspace controls, popups, split containers, Glance containers and relevant internal pages are targeted.
+- Browser chrome, URL bar, tabs, sidebar, workspace controls, popups, split containers, Glance containers, Little Zen windows and relevant internal pages are targeted.
+- Zen 1.26b themes unsynced windows, including Little Zen, with inline `!important` root properties (`--zen-primary-color`, `--toolbox-textcolor`, `--toolbar-color-scheme`). Omazen re-declares them on the root's children; the root element itself keeps Zen's values. The per-container color of the Little Zen container pill is left to Zen.
 - Ordinary website content is deliberately not recolored; only vertical and horizontal scrollbar colors are mapped to the active palette.
 - A web page's `<select>` dropdown is content UI even though Firefox renders it as a chrome `menupopup`. It keeps Zen's stock palette so it continues to follow the page's own color scheme.
 - Zen Boost storage is deliberately not mutated.
