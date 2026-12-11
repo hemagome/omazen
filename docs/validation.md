@@ -1,5 +1,38 @@
 # Release validation report
 
+## 1.6.5 local deployment
+
+Date: 2026-12-11 (America/Mexico_City; logs use UTC)
+
+Review feedback was addressed before merging PR #6: the bridge now probes its
+chrome stylesheet diagnostic on `<body>`, because Zen pins the root accent in
+Little Zen windows, and `setup` installs the versioned stylesheets and modules
+before the bridge. A disposable Little Zen probe confirmed the fix: each
+palette change logs `CHROME_CSS_APPLIED` for both the main and the Little Zen
+window. Without the fix, only the main window confirmed. The release gate and
+both CI jobs passed on the merged head with Rust `1.100.1`.
+
+`install.sh` activated `1.6.5` over `1.6.4` and updated both detected
+profiles, reusing identical files and the Omarchy hook. It removed the owned
+`v1.6.4` styles and retained the previous application at
+`~/.local/share/omazen.backup.20261211T185634Z.85622`. The installer ran while
+Zen was still open: the running `1.6.4` bridge kept the palette applied, and
+`doctor` reported the expected bridge-version mismatch until Zen was closed
+normally and reopened. The installed executable's SHA-256 matches the tested
+release binary:
+`f3d4dc7980f051549a1bc712f8df7863fa9a4cd1784540d35af2bd4485597686`.
+
+After the restart, the live log recorded `BRIDGE_LOADED version=1.6.5`, the
+active palette application, `CHROME_CSS_APPLIED primary=#8bcbb1` and
+`WATCHER_READY backend=inotify`, with no error or `WATCHER_FALLBACK`.
+`omazen doctor` and `omazen doctor --json` report **zero failures and zero
+warnings** (27 passing checks), including Zen `1.26b` as fully validated on
+Omarchy `4.6.1`. A live disable/enable reapplied the palette without
+restarting Zen. Dark/light switching and Settings were covered by the
+compositor-backed integration on the same Zen build rather than by changing
+the desktop theme. The common dialog, Library, Passwords, Print and
+Developer Tools surfaces were not manually re-audited for this release.
+
 ## 1.6.5 compatibility validation: Omarchy 4.6.1 and Zen 1.26b
 
 Date: 2026-12-11 (America/Mexico_City)
