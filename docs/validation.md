@@ -1,5 +1,57 @@
 # Release validation report
 
+## 1.6.5 compatibility validation: Omarchy 4.6.1 and Zen 1.26b
+
+Date: 2026-12-11 (America/Mexico_City)
+
+Environment: Omarchy `4.6.1-1`, native `zen-browser-bin 1.26b-1`, x86-64.
+Zen reports build ID `20261210081844`, source stamp
+`e5d2b101785807439474e49e9b8c96e96d6179b7`. Before this update the installed
+`1.6.4` `omazen doctor` reported zero failures and the one expected warning
+that Zen `1.26b` is an unvalidated candidate.
+
+The installed `browser/omni.ja` was inspected: all 20 `--zen-*` variables used
+by the `1.6.4` stylesheets remain defined across its 35 `zen-styles` CSS files.
+Zen `1.26b` introduces **Little Zen**, a compact `navigator:browser` window
+(`zen-little-window.css`) with its own `--zen-little-window-*` colors, which
+`1.6.4` did not map. Little Zen windows are also "unsynced" blank windows:
+Zen's gradient generator writes `--zen-primary-color`, `--toolbox-textcolor`
+and `--toolbar-color-scheme` on their root as inline `!important`
+declarations, which no stylesheet can override. Without a fix the
+"Opened in Little Zen" introduction kept Zen's navy accent instead of the
+palette accent.
+
+Release `1.6.5` maps the Little Zen color variables to the palette and
+re-declares the three pinned properties on the root's children. A disposable
+profile probe using the installed program loader opened a real Little Zen
+window and recorded computed styles and `grim` captures:
+
+- dark palette: introduction background equals the accent, with the derived
+  accent foreground; the open-in-space control, shortcut badge, muted label
+  and container pill use the palette tokens;
+- live switch to light: every value followed the new palette without a
+  restart, and the toolbar color scheme became `light`;
+- `omazen disable`: Zen's stock Little Zen values returned exactly.
+
+The URL-bar-only Little Zen mode reuses the themed `.urlbar-background` and
+was not separately captured.
+
+The complete `tests/release-gate.sh` passed with Rust/Cargo `1.99.1`,
+including the new Little Zen CSS contract and the `1.26b` doctor recognition.
+Critical palette contrast checks passed; the seven existing advisory warning
+groups remain. The rendered-pixel smoke initially failed on its scrollbar
+thumb, both with and without these changes: Zen `1.26b` follows GTK overlay
+scrolling in headless captures, so the thumb was hidden. The disposable smoke
+profile now pins classic scrollbars; the thumb then renders the expected
+palette color. The compositor-backed integration passed for dark/light
+palettes, live switching, disable/enable and WindowActor-backed Settings state.
+
+CI now pins Zen `1.26b`, using SHA-256
+`2996c430c1d3e69cc0e18d562d42beaf10749a6b44c8f9104e145cee1e7f951d`
+from the official `zen-browser/desktop` release asset metadata; CI verifies it
+before extraction. The validation used disposable profiles and did not modify
+the active Omazen installation or Zen profiles.
+
 ## 1.6.4 release validation
 
 Date: 2026-11-12 (America/Mexico_City)

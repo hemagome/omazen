@@ -80,8 +80,8 @@ jobs:
 
       - name: Install verified Zen build
         env:
-          ZEN_VERSION: 1.24b
-          ZEN_SHA256: 323f2682e73e38247a51fbcc75e5628ed2bb9b404db00cf9cf16af329a916fae
+          ZEN_VERSION: 1.26b
+          ZEN_SHA256: 2996c430c1d3e69cc0e18d562d42beaf10749a6b44c8f9104e145cee1e7f951d
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/zen.linux-x86_64.tar.xz"

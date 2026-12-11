@@ -4,6 +4,32 @@ All notable changes to Omazen are documented here.
 
 ## [Unreleased]
 
+## [1.6.5] - 2026-12-11
+
+### Added
+
+- Theme Zen 1.26b Little Zen windows with the active palette: the
+  open-in-space control, shortcut badge, container pill and introduction.
+
+### Changed
+
+- Recognized Zen `1.26b` as fully validated and extended the local
+  compatibility qualification to Omarchy `4.6.1-1` with native Zen `1.26b-1`.
+- Pinned the verified CI browser archive to Zen `1.26b`.
+
+### Fixed
+
+- Keep the palette accent, toolbar text color and color scheme in unsynced
+  windows, where Zen 1.26b sets them as inline `!important` root styles.
+- Pin classic scrollbars in the rendered-pixel smoke profile, since Zen 1.26b
+  follows GTK overlay scrolling in headless captures.
+
+### Validation
+
+- Passed the full release gate with Rust/Cargo `1.99.1` and a live Little Zen
+  probe for dark, light and disabled states; see the
+  [validation report](docs/validation.md#165-compatibility-validation-omarchy-461-and-zen-126b).
+
 ## [1.6.4] - 2026-11-12
 
 ### Changed

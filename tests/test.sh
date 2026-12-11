@@ -176,7 +176,7 @@ printf '%s\n' "$doctor_json" | node -e '
 ' || fail "doctor JSON report shape"
 pass "doctor emits a structured JSON report"
 
-for version in 1.24b 1.24.2b; do
+for version in 1.24b 1.24.2b 1.26b; do
   printf '[App]\nVersion=%s\n' "$version" >"$FAKE_ZEN/application.ini"
   version_doctor=$(run_omazen doctor)
   grep -Fq "[PASS] Zen $version (fully validated version)" <<<"$version_doctor" || \
@@ -748,4 +748,34 @@ grep -Fq -- 'background-color: transparent !important;' <<<"$CONTENT_SELECT_RULE
   fail "content select dropdown host must not carry a palette background"
 pass "chrome stylesheet leaves web-page select dropdowns on Zen's stock palette"
 
-printf '1..14\n'
+LITTLE_ZEN_RULE=$(
+  awk '/^\/\* Little Zen/{flag=1} flag{print} flag && /#zen-little-window-intro \{/{intro=1} intro && /^\}/{exit}' "$CHROME_CSS"
+)
+[[ -n $LITTLE_ZEN_RULE ]] || fail "chrome stylesheet must theme Little Zen windows"
+for variable in \
+  --zen-little-window-container-background \
+  --zen-little-window-open-background \
+  --zen-little-window-open-shortcut-background \
+  --zen-little-window-open-color \
+  --zen-little-window-open-muted-color \
+  --zen-little-window-open-shortcut-color \
+  --zen-little-window-open-space-color; do
+  grep -Eq -- "^  $variable: var\(--omazen-[a-z-]+\) !important;$" <<<"$LITTLE_ZEN_RULE" || \
+    fail "Little Zen variable $variable must map to the Omazen palette"
+done
+UNSYNCED_ROOT_RULE=$(
+  awk '/^:root\[data-omazen-enabled="true"\] > \* \{/{flag=1} flag{print; if (/^\}/) exit}' "$CHROME_CSS"
+)
+grep -Fq -- '--zen-primary-color: var(--omazen-accent) !important;' <<<"$UNSYNCED_ROOT_RULE" || \
+  fail "Little Zen chrome must inherit the Omazen accent below Zen's inline root theme"
+grep -Fq -- '--toolbox-textcolor: var(--omazen-foreground) !important;' <<<"$UNSYNCED_ROOT_RULE" || \
+  fail "Little Zen chrome must inherit the Omazen foreground below Zen's inline root theme"
+for mode in dark light; do
+  grep -Fq -- ":root[data-omazen-enabled=\"true\"][data-omazen-mode=\"$mode\"] > * {" "$CHROME_CSS" || \
+    fail "Little Zen chrome must inherit the Omazen $mode toolbar color scheme"
+done
+grep -Fq -- 'color: var(--omazen-accent-foreground) !important;' <<<"$LITTLE_ZEN_RULE" || \
+  fail "Little Zen intro text must contrast with the accent background"
+pass "chrome stylesheet maps Little Zen window colors to the active palette"
+
+printf '1..15\n'
