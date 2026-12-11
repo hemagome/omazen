@@ -16,6 +16,10 @@ All notable changes to Omazen are documented here.
 - Recognized Zen `1.26b` as fully validated and extended the local
   compatibility qualification to Omarchy `4.6.1-1` with native Zen `1.26b-1`.
 - Pinned the verified CI browser archive to Zen `1.26b`.
+- Updated the pinned Rust toolchain and minimum supported compiler to
+  `1.100.1`.
+- Updated the locked dependencies to their latest releases: `sha2 0.11.3`,
+  `block-buffer 0.12.2`, `cpufeatures 0.3.2` and `hybrid-array 0.4.16`.
 
 ### Fixed
 
@@ -26,7 +30,7 @@ All notable changes to Omazen are documented here.
 
 ### Validation
 
-- Passed the full release gate with Rust/Cargo `1.99.1` and a live Little Zen
+- Passed the full release gate with Rust/Cargo `1.100.1` and a live Little Zen
   probe for dark, light and disabled states; see the
   [validation report](docs/validation.md#165-compatibility-validation-omarchy-461-and-zen-126b).
 

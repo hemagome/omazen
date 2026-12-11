@@ -38,6 +38,14 @@ was not separately captured.
 
 The complete `tests/release-gate.sh` passed with Rust/Cargo `1.99.1`,
 including the new Little Zen CSS contract and the `1.26b` doctor recognition.
+It was then repeated after moving the toolchain, minimum supported Rust
+version, CI/release workflows, installer and contributor guide to Rust/Cargo
+`1.100.1` (`20ddd0171` / `3acc79c0c`) and passed again unchanged. The
+lockfile carries the latest crates.io releases of every dependency
+(`sha2 0.11.3`, `digest 0.11.3`, `block-buffer 0.12.2`, `cpufeatures 0.3.2`,
+`hybrid-array 0.4.16`, `crypto-common 0.2.2`, `typenum 1.20.1`, `cfg-if 1.0.5`,
+`libc 0.2.191`, `const-oid 0.10.3`); all remain MIT/Apache-2.0 licensed and
+require at most Rust 1.88.
 Critical palette contrast checks passed; the seven existing advisory warning
 groups remain. The rendered-pixel smoke initially failed on its scrollbar
 thumb, both with and without these changes: Zen `1.26b` follows GTK overlay
