@@ -32,6 +32,10 @@ printf '%s\n' '==> Running disposable lifecycle and regression tests'
 printf '%s\n' '==> Running WCAG palette contrast checks'
 node "$PROJECT_ROOT/tests/contrast.mjs"
 
+printf '%s\n' '==> Checking packaged Zen CSS and native windows'
+python3 "$PROJECT_ROOT/tests/zen-css-audit.py"
+"$PROJECT_ROOT/tests/visual-integration.sh" --surfaces
+
 printf '%s\n' '==> Running rendered-pixel smoke test'
 "$PROJECT_ROOT/tests/visual-smoke.sh"
 

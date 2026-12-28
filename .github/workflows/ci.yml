@@ -107,6 +107,16 @@ jobs:
           ln -s "$zen_root/zen" "$bin_root/zen-browser"
           echo "$bin_root" >> "$GITHUB_PATH"
 
+      - name: Check packaged Zen styles and native windows
+        run: |
+          zen_root="$RUNNER_TEMP/zen"
+          python3 tests/zen-css-audit.py "$zen_root"
+          rustup toolchain install 1.101.0 --profile minimal
+          cargo build --release --locked
+          cp vendor/fx-autoconfig/program/config.js "$zen_root/"
+          cp vendor/fx-autoconfig/program/defaults/pref/config-prefs.js zen/omazen-prefs.js "$zen_root/defaults/pref/"
+          tests/visual-integration.sh --surfaces
+
       - name: Run rendered-pixel smoke test
         env:
           OMAZEN_KEEP_VISUAL_OUTPUT: 1

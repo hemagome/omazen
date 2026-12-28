@@ -53,8 +53,8 @@ captures for dark, light and disabled states.
 The development CLI recognizes `1.24b`, `1.24.2b`, `1.26b` and `1.28b`.
 The released `1.6.5` CLI still warns about `1.28b`. The latest
 [local validation](validation.md) covered browser chrome, Settings and live
-palette changes. All 27 referenced `--zen-*` variables remain present across
-the 42 `zen-styles` CSS files in Zen `1.28b`.
+palette changes. The [selector audit](#selector-maintenance) checks 95
+`--zen-*` names in the current development stylesheets against Zen `1.28b`.
 
 The candidate range is native `zen-browser-bin` Zen `>=1.20`; being in that
 range means setup may proceed, not that the version is stable or covered by the
@@ -99,7 +99,38 @@ The setup operation is idempotent. It reuses an intact compatible loader, update
 
 ## Selector maintenance
 
-Zen-specific selectors and `--zen-*` variables are not a stable public API. The existing CSS was checked against the installed 1.24b `browser/omni.ja`: all 19 referenced `--zen-*` variables remain present across its 36 `zen-styles` CSS files. The 2026-11-12 integration additionally ran against the installed 1.24.2b package and exercised the browser chrome and Settings rendering. On the installed 1.26b package, all 20 `--zen-*` variables referenced by the 1.6.4 stylesheets remain present across its 35 `zen-styles` CSS files. Its new `zen-little-window.css` adds the `--zen-little-window-*` color variables; with them, the 1.6.5 stylesheets reference 27 `--zen-*` variables, all present. A future Zen build may keep the bridge operational while individual surfaces stop matching. Compatibility updates should inspect the exact package's `zen-styles` files and extend CSS only under Omazen's scope attribute.
+Run both checks before accepting a new Zen version. Python 3 reads the
+packaged archive locally. The live check uses the release CLI, the Zen
+launcher on PATH and its installed autoconfig loader with a disposable
+profile. Both checks run in CI and in `tests/release-gate.sh`.
+
+```bash
+python3 tests/zen-css-audit.py
+cargo build --release --locked
+tests/visual-integration.sh --surfaces
+```
+
+The audit defaults to `/opt/zen-browser-bin` and accepts an extracted program
+directory as its positional argument. It compares the version, every CSS
+file and the XHTML documents under `zen-components/windows/` in
+`browser/omni.ja` with `tests/fixtures/zen-css.json`. The Zen 1.28b baseline
+contains 630 stylesheets (42 in `zen-styles`) and six native documents.
+The recursive `zen-styles` counts in the official 1.24b and 1.26b archives
+were 36 and 41 respectively.
+
+Review additions, removals and changed hashes, including new windows,
+local color definitions, shadow roots and changes to dynamic markup. A hash
+difference may be cosmetic. The name scan checks for missing variables and
+component identifiers, including references in Zen scripts. It excludes the
+older `zenCKS*` and `zenThemeMarketplaceAutoUpdate` selectors retained for
+classic preferences. Name presence alone cannot establish which rule wins.
+Extend the live assertions and review the [validation scope](validation.md)
+when a surface changes. Keep the native window type and URL checks exact.
+
+After reviewing the package, run `python3 tests/zen-css-audit.py --write-baseline`
+against that same directory, inspect the diff and update the version and
+verified archive digest in CI. Re-run both tests. The audit never refreshes
+the inventory automatically.
 
 ## Known product boundaries
 

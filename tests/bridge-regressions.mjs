@@ -263,6 +263,7 @@ function createAuxiliaryWindow(windowType, href) {
     attributes: auxiliaryAttributes,
     document: {
       documentElement: auxiliaryRoot,
+      querySelectorAll: () => [],
       createElementNS: () => ({}),
       getElementById: id => auxiliaryLinks.get(id) ?? null,
     },
@@ -288,6 +289,7 @@ const enumeratorFor = values => {
     getNext: () => values[index++],
   };
 };
+let dialogObserver;
 let auxiliaryObserver;
 let auxiliaryObserverRemoved = false;
 const styleSheetService = {
@@ -310,9 +312,11 @@ const Services = {
   io: { newURI: value => value },
   obs: {
     addObserver(observer, topic) {
+      if (topic === "chrome-document-loaded") dialogObserver = observer;
       if (topic === "domwindowopened") auxiliaryObserver = observer;
     },
     removeObserver(observer, topic) {
+      if (topic === "chrome-document-loaded" && observer === dialogObserver) dialogObserver = null;
       if (topic === "domwindowopened" && observer === auxiliaryObserver) {
         auxiliaryObserverRemoved = true;
       }
@@ -434,6 +438,38 @@ assert.equal(
   "true",
   "window observer should style late auxiliary windows",
 );
+const zenWindows = "chrome://browser/content/zen-components/windows/";
+for (const [type, file, allowed] of [
+  ["Browser:About", "zen-about.xhtml", true],
+  ["Zen:Settings", "zen-settings-window.xhtml", true],
+  ["Zen:BoostEditor", "zen-boost-editor.xhtml", true],
+  ["Browser:About", "zen-settings-window.xhtml", false],
+  ["Zen:Settings", "zen-settings-window.xhtml.other", false],
+  ["constructor", "zen-about.xhtml", false],
+]) {
+  const target = createAuxiliaryWindow(type, zenWindows + file);
+  auxiliaryObserver.observe(target, "domwindowopened");
+  target.fireLoaded();
+  assert.equal(target.attributes.has("data-omazen-enabled"), allowed, type + " " + file);
+  if (allowed) auxiliaryWindows.set(type, [target]);
+}
+const settings = auxiliaryWindows.get("Zen:Settings")[0];
+const language = createAuxiliaryWindow("", "chrome://browser/content/preferences/dialogs/languages.xhtml");
+language.document.location = language.location;
+language.document.defaultView = { frameElement: { ownerDocument: document } };
+dialogObserver.observe(language.document);
+assert.equal(language.attributes.has("data-omazen-enabled"), false, "ignore language dialog outside native Settings");
+settings.document.location = settings.location;
+settings.document.querySelectorAll = () => [{ contentDocument: language.document }];
+language.document.defaultView.frameElement.ownerDocument = settings.document;
+dialogObserver.observe(language.document);
+assert.equal(language.attributes.get("data-omazen-mode"), "dark");
+const unknown = createAuxiliaryWindow("", zenWindows + "zen-boost-share.xhtml.extra");
+unknown.document.location = unknown.location;
+unknown.document.defaultView = { frameElement: { ownerDocument: document } };
+dialogObserver.observe(unknown.document);
+assert.equal(unknown.attributes.has("data-omazen-enabled"), false);
+
 const registeredSheet = [...styleSheetService.registered][0];
 const generatedCss = decodeURIComponent(registeredSheet.slice(registeredSheet.indexOf(",") + 1));
 assert.match(generatedCss, /@-moz-document url\("about:logins"\)/, "sheet should scope internal pages");
@@ -490,6 +526,7 @@ watcherCallback({ type: "change", leaf: "disabled", events: "CREATE" });
 let watcherSync = [...timeouts.values()].at(-1);
 timeouts.clear();
 watcherSync();
+assert.equal(language.attributes.has("data-omazen-enabled"), false);
 assert.equal(attributes.has("data-omazen-enabled"), false, "disabled marker should clear chrome state");
 assert.equal(styleValues.has("--omazen-accent"), false, "disabled marker should clear palette variables");
 assert.equal(
@@ -510,6 +547,7 @@ watcherCallback({ type: "change", leaf: "palette.json", events: "MOVED_TO" });
 watcherSync = [...timeouts.values()].at(-1);
 timeouts.clear();
 watcherSync();
+assert.equal(language.attributes.get("data-omazen-mode"), "light");
 assert.equal(attributes.get("data-omazen-mode"), "light", "re-enable should apply the new mode");
 assert.equal(styleValues.get("--omazen-accent"), "#abcdef", "re-enable should apply the new accent");
 assert.equal(
@@ -553,6 +591,7 @@ poll();
 
 unloadHandler();
 assert.equal(observers[0].disconnected, true, "unload should disconnect the observer");
+assert.equal(dialogObserver, null, "unload should remove the dialog observer");
 assert.equal(auxiliaryObserverRemoved, true, "unload should remove the auxiliary-window observer");
 assert.equal(watcherUnsubscribed, true, "unload should unsubscribe from the shared watcher");
 assert.equal(intervals.size, 0, "unload should clear the palette poll timer");

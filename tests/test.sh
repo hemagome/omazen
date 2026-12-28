@@ -385,7 +385,7 @@ grep -Fq -- '"about:debugging"' \
   "$PROJECT_ROOT/zen/omazen-bridge.uc.js" || fail "Remote Debugging WindowActor match"
 grep -Fq -- '"chrome://devtools/content/*"' \
   "$PROJECT_ROOT/zen/omazen-bridge.uc.js" || fail "Developer tools WindowActor scope"
-grep -Fq -- '"devtools:toolbox": DEVTOOLS_TOOLBOX_URI' \
+grep -Fq -- '"devtools:toolbox": [DEVTOOLS_TOOLBOX_URI]' \
   "$PROJECT_ROOT/zen/omazen-bridge.uc.js" || fail "Developer toolbox window allowlist"
 grep -Fq -- 'chrome://global/content/print.html' \
   "$PROJECT_ROOT/zen/omazen-bridge.uc.js" || fail "Print internal document scope"

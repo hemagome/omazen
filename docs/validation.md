@@ -1,5 +1,28 @@
 # Release validation report
 
+## Native Zen surface validation on 2026-12-28
+
+The Arch installation and the SHA-256 verified Linux x86-64 CI archive of
+Zen 1.28b matched the same package inventory. The headless surface check
+passed locally with each build. It uses the production bridge and styles
+with temporary profiles. A separate negative check against a temporary
+inventory detected an added stylesheet, a removed stylesheet and a changed
+window. No user profile or Boost data was changed.
+
+| Exercise | Evidence |
+|---|---|
+| Native Settings, keyboard shortcuts, language subdialog, About, Boost editor and receive dialog | Computed colors with two distinct dark palettes, a light palette and re-enable. Disabling removed the scope and accent from every document. Representative backgrounds returned to native styling. |
+| Address bar | A selected local `about:pref` result was checked in the first dark palette. Off-screen result elements exercise subsequent changes. |
+| Link sharing confirmation and Boost sharing | Opened and cancelled real dialogs with test data. No upload or import. |
+| Integrations, capture controls and Library | Checked the settings button pseudo-element, capture swatch and open Library text without connecting accounts or capturing user pages. |
+| Link card, Library toggle and media preview, browser and developer toolbars | Off-screen elements using Zen's own styles in the live chrome document. The developer variant checks its inherited background variable. |
+
+The language dialog represents the Settings subdialog stack. The other
+allowlisted Settings dialogs, provider-specific integration content, the
+Boost editing workflow and actual link sharing were not exercised end to
+end. The existing compositor-backed test separately checks
+`about:preferences` and surrounding chrome.
+
 ## Unreleased validation on 2026-12-28
 
 Omarchy `4.6.3-1` with native `zen-browser-bin 1.28b-1` (build

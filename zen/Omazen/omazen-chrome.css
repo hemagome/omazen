@@ -167,7 +167,6 @@
   panelmultiview,
   .panel-arrowcontent,
   .panel-subview-body,
-  #zen-sidebar-web-panel,
   #sidebar-box
 ) {
   --panel-background: var(--omazen-background-dark) !important;
@@ -482,4 +481,153 @@
   --arrowpanel-background: light-dark(rgb(244, 244, 244), rgb(31, 31, 31)) !important;
   --arrowpanel-color: MenuText !important;
   background-color: transparent !important;
+}
+
+/* Native Zen windows have separate documents from about:preferences and aboutDialog. */
+:root#zen-settings-window[data-omazen-enabled="true"] {
+  --zen-settings-background: var(--omazen-background) !important;
+  --zen-settings-sidebar-background: var(--omazen-background-dark) !important;
+  --zen-settings-sidebar-translucent-background: var(--omazen-background-dark) !important;
+  --zen-settings-sticky-background: var(--omazen-background) !important;
+  --zen-settings-card-background: var(--omazen-background-light) !important;
+  --zen-settings-button-background: var(--omazen-background-dark) !important;
+  --zen-settings-button-background-hover: var(--omazen-selection) !important;
+  --zen-settings-hover-background: var(--omazen-selection) !important;
+  --zen-settings-separator-color: var(--omazen-border) !important;
+  --zen-settings-sidebar-border-color: var(--omazen-border) !important;
+  --zen-settings-text-color: var(--omazen-foreground) !important;
+  --zen-settings-muted-color: var(--omazen-foreground-muted) !important;
+  --zen-settings-subtitle-color: var(--omazen-foreground-muted) !important;
+  accent-color: var(--omazen-accent) !important;
+}
+
+:root#zen-settings-window[data-omazen-enabled="true"] :is(
+  .zen-settings-category[aria-selected="true"], .zen-settings-button-primary
+) {
+  background-color: var(--omazen-accent) !important;
+  color: var(--omazen-accent-foreground) !important;
+}
+
+:root#zen-settings-window[data-omazen-enabled="true"] #zen-settings-filter-box {
+  background-color: var(--omazen-background-light) !important;
+  color: var(--omazen-foreground) !important;
+}
+
+:root#zen-about-dialog[data-omazen-enabled="true"] {
+  --zen-about-text-color: var(--omazen-foreground) !important;
+  --zen-about-muted-color: var(--omazen-foreground-muted) !important;
+  --zen-about-button-background: var(--omazen-background-light) !important;
+  --zen-about-button-background-hover: var(--omazen-selection) !important;
+  --zen-about-primary-background: var(--omazen-accent) !important;
+  --zen-about-primary-color: var(--omazen-accent-foreground) !important;
+  --zen-about-link-color: var(--omazen-accent) !important;
+  background-color: var(--omazen-background) !important;
+}
+
+:root[dialogroot][data-omazen-enabled="true"] {
+  --zen-settings-background: var(--omazen-background) !important;
+  --background-color-box: var(--omazen-background) !important;
+  --text-color: var(--omazen-foreground) !important;
+  background-color: var(--omazen-background) !important;
+  color: var(--omazen-foreground) !important;
+}
+
+/* Keep site swatches, syntax highlighting and warning/success indicators native. */
+:root#zenBoostWindow[data-omazen-enabled="true"] {
+  --zen-boosts-primary-background: var(--omazen-background) !important;
+  --zen-boosts-secondary-background: var(--omazen-background-dark) !important;
+  --zen-boosts-primary-color: var(--omazen-foreground) !important;
+  --zen-boosts-secondary-color: var(--omazen-foreground-muted) !important;
+  --zen-boosts-primary-border-color: var(--omazen-border) !important;
+  --zen-boosts-footer-background: var(--omazen-background-dark) !important;
+  --zen-boosts-button-background: var(--omazen-background-light) !important;
+  --zen-boosts-back-button-hover-background: var(--omazen-selection) !important;
+  --zen-boosts-active-button-background: var(--omazen-accent) !important;
+  --zen-boosts-active-button-hover-background: var(--omazen-accent) !important;
+  --zen-boosts-active-button-color: var(--omazen-accent-foreground) !important;
+  --zen-boosts-intro-background: var(--omazen-background) !important;
+  --zen-boosts-intro-accent-color: var(--omazen-accent) !important;
+  --zen-boosts-intro-icon-color: var(--omazen-accent-foreground) !important;
+  --zen-boosts-intro-actions-background: var(--omazen-background-light) !important;
+  --zen-boosts-code-tab-active-background: var(--omazen-selection) !important;
+}
+
+:root[data-omazen-enabled="true"] .zbs-dialog {
+  --text-color: var(--omazen-foreground) !important;
+  --zen-boosts-share-ink: var(--omazen-foreground) !important;
+  --zen-boosts-share-header-background: var(--omazen-background-dark) !important;
+  --zen-boosts-share-header-color: var(--omazen-foreground) !important;
+  --zen-boosts-share-header-border-color: var(--omazen-border) !important;
+  --zen-boosts-share-card-background: var(--omazen-background) !important;
+  --zen-boosts-share-footer-background: var(--omazen-background-dark) !important;
+  --zen-boosts-share-footer-outline-color: var(--omazen-border) !important;
+  --zen-boosts-share-surface-background: var(--omazen-background-light) !important;
+  --zen-boosts-share-surface-muted-background: var(--omazen-background) !important;
+  --zen-boosts-share-pane-background: var(--omazen-background-light) !important;
+  --zen-boosts-share-pane-outline-color: var(--omazen-border) !important;
+  --zen-boosts-share-surface-color: var(--omazen-foreground) !important;
+}
+
+/* Set component variables where consumed so unrelated browser surfaces are unchanged. */
+:root[data-omazen-enabled="true"] #zen-integrations-panel {
+  --zen-raised-button-background: var(--omazen-background-light) !important;
+  --zen-raised-button-background-hover: var(--omazen-selection) !important;
+  --zen-integrations-pill-background: var(--omazen-background-dark) !important;
+  --zen-integrations-pill-color: var(--omazen-foreground) !important;
+}
+
+:root[data-omazen-enabled="true"] :is(.zen-share-overlay, #zen-urlbar-notification) {
+  --zen-share-badge-background: var(--omazen-background-light) !important;
+  --zen-dialog-background: var(--omazen-background-dark) !important;
+  color: var(--omazen-foreground) !important;
+}
+
+:root[data-omazen-enabled="true"] zen-library {
+  --zen-library-tab-toggle-background: var(--omazen-background-light) !important;
+  --zen-library-tab-toggle-background-hover: var(--omazen-selection) !important;
+  --zen-library-media-opt-in-background: var(--omazen-background-dark) !important;
+}
+
+:root[data-omazen-enabled="true"] .zen-library-media-preview-panel {
+  --zen-library-media-preview-panel-background: var(--omazen-background-dark) !important;
+  --zen-library-media-preview-stage-border-color: var(--omazen-border) !important;
+  --zen-library-media-preview-stage-background: var(--omazen-background) !important;
+}
+
+:root[data-omazen-enabled="true"] .zen-browser-toolbar {
+  --zen-browser-content-background: var(--omazen-background) !important;
+  --zen-browser-toolbar-text-color: var(--omazen-foreground) !important;
+  --zen-browser-toolbar-developer-background: var(--omazen-background-dark) !important;
+  --zen-browser-toolbar-developer-text-color: var(--omazen-foreground) !important;
+  color-scheme: inherit !important;
+}
+
+:root[data-omazen-enabled="true"] #zen-browser-toolbar-capture {
+  --zen-browser-toolbar-capture-plain-background: var(--omazen-background-dark) !important;
+}
+
+:root[data-omazen-enabled="true"] .urlbarView-row {
+  --zen-urlbar-view-url-color: var(--omazen-foreground-muted) !important;
+  color: var(--omazen-foreground) !important;
+}
+
+:root[data-omazen-enabled="true"] .urlbarView-row:not([selected]) .urlbarView-url {
+  color: var(--omazen-foreground-muted) !important;
+}
+
+:root[data-omazen-enabled="true"] .urlbarView-row[selected] {
+  --zen-selected-bg: var(--omazen-selection) !important;
+  --zen-selected-color: var(--omazen-foreground) !important;
+  background-color: var(--omazen-selection) !important;
+}
+
+:root[data-omazen-enabled="true"] .urlbarView-row[selected] *,
+:root[data-omazen-enabled="true"] .urlbarView-row[selected] .urlbarView-title-separator::before {
+  color: var(--omazen-foreground) !important;
+}
+
+:root#zenShareConfirmDialog[data-omazen-enabled="true"] #zen-share-confirm-name {
+  background-color: var(--omazen-background-light) !important;
+  color: var(--omazen-foreground) !important;
+  border-color: var(--omazen-border) !important;
 }

@@ -36,7 +36,9 @@ The rendered-pixel smoke test also requires a usable Zen binary:
 tests/visual-smoke.sh
 ```
 
-Before submitting a release-related change, run the complete gate:
+For Zen upgrades, follow the [package and native surface checks](../docs/compatibility.md#selector-maintenance).
+The complete gate needs Python 3, the native Zen package and its autoconfig
+loader. Run it before submitting a release-related change:
 
 ```bash
 tests/release-gate.sh

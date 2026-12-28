@@ -121,10 +121,13 @@ The bridge rejects missing keys, unknown keys, wrong schema versions, non-object
 fx-autoconfig injects `omazen-bridge.uc.js` into each top-level browser chrome
 document. `OmazenWatcher.sys.mjs` is a process-wide singleton, so all browser
 windows share one fixed-command `inotifywait` subprocess while applying the
-current palette independently. The bridge observes only the exact
-`Browser:About`, `Places:Organizer` and `devtools:toolbox` window types and
-applies the same validated palette to existing or later-created About Zen,
-Library and Developer Tools windows; other auxiliary windows are ignored. A
+current palette independently. The bridge checks exact window type and document URL
+pairs for `Browser:About` (classic and Zen), `Zen:Settings`,
+`Zen:BoostEditor`, `Places:Organizer` and `devtools:toolbox`.
+It updates existing windows and observes new ones. A chrome document load
+observer handles reused dialog frames. Sharing dialogs must belong to the
+current browser document and Settings subdialogs must belong to native Zen
+Settings. Both sets of dialog URLs are explicitly allowlisted. A
 later-created browser window reads the existing JSON during initial injection.
 
 `OmazenPalette.sys.mjs` owns the shared color keys, strict palette and payload

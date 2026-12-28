@@ -57,26 +57,31 @@ skip() {
   exit 0
 }
 
-if [[ ${OMAZEN_SKIP_VISUAL_INTEGRATION:-0} == 1 ]]; then
+if [[ ${1:-} != --surfaces && ${OMAZEN_SKIP_VISUAL_INTEGRATION:-0} == 1 ]]; then
   skip "OMAZEN_SKIP_VISUAL_INTEGRATION=1"
 fi
 
-command -v zen-browser >/dev/null 2>&1 || skip "zen-browser is required"
-command -v grim >/dev/null 2>&1 || skip "grim is required for Wayland window capture"
-command -v hyprctl >/dev/null 2>&1 || skip "hyprctl is required for window geometry"
-command -v jq >/dev/null 2>&1 || skip "jq is required for Hyprland window discovery"
-if command -v magick >/dev/null 2>&1; then
-  IMAGE_MAGICK=magick
-elif command -v convert >/dev/null 2>&1 && command -v identify >/dev/null 2>&1 && command -v compare >/dev/null 2>&1; then
-  IMAGE_MAGICK=legacy
-else
-  skip "ImageMagick magick or legacy convert/identify/compare is required"
+if ! command -v zen-browser >/dev/null 2>&1; then
+  [[ ${1:-} != --surfaces ]] || fail "zen-browser is required"
+  skip "zen-browser is required"
 fi
-[[ -n ${WAYLAND_DISPLAY:-} ]] || skip "WAYLAND_DISPLAY is not set"
+if [[ ${1:-} != --surfaces ]]; then
+  command -v grim >/dev/null 2>&1 || skip "grim is required for Wayland window capture"
+  command -v hyprctl >/dev/null 2>&1 || skip "hyprctl is required for window geometry"
+  command -v jq >/dev/null 2>&1 || skip "jq is required for Hyprland window discovery"
+  if command -v magick >/dev/null 2>&1; then
+    IMAGE_MAGICK=magick
+  elif command -v convert >/dev/null 2>&1 && command -v identify >/dev/null 2>&1 && command -v compare >/dev/null 2>&1; then
+    IMAGE_MAGICK=legacy
+  else
+    skip "ImageMagick magick or legacy convert/identify/compare is required"
+  fi
+  [[ -n ${WAYLAND_DISPLAY:-} ]] || skip "WAYLAND_DISPLAY is not set"
+fi
 
 ZEN_LAUNCHER=$(command -v zen-browser)
 ZEN_BIN=$(readlink -f -- "$ZEN_LAUNCHER")
-if [[ -f $ZEN_LAUNCHER ]]; then
+if [[ -f $ZEN_LAUNCHER && ! -L $ZEN_LAUNCHER ]]; then
   launcher_target=$(awk '$1 == "exec" { print $2; exit }' "$ZEN_LAUNCHER")
   if [[ -n ${launcher_target:-} ]]; then
     ZEN_BIN=$(readlink -f -- "$launcher_target")
@@ -359,6 +364,41 @@ write_colors dark '#ff7a18' '#304050' '#a0b0c0' '#102030' '#081018' '#203040' '#
 sync_provider
 export XDG_STATE_HOME="$STATE_HOME"
 export OMAZEN_VISUAL_SETTINGS_MARKER="$TEST_ROOT/settings.ready"
+
+if [[ ${1:-} == --surfaces ]]; then
+  cp "$PROJECT_ROOT/tests/zen-surfaces.uc.js" "$PROFILE/chrome/JS/visual-control.uc.js"
+  export OMAZEN_SURFACE_LOG="$TEST_ROOT/surfaces.log"
+  zen-browser --headless --new-instance --profile "$PROFILE" >"$TEST_ROOT/zen.log" 2>&1 &
+  LAUNCHER_PID=$!
+
+  wait_for_surface() {
+    for _ in {1..150}; do
+      if [[ -f $OMAZEN_SURFACE_LOG ]]; then
+        if grep -q '^FAIL' "$OMAZEN_SURFACE_LOG"; then break; fi
+        if grep -qx "PASS $1" "$OMAZEN_SURFACE_LOG"; then
+          pass "native Zen surfaces ($1)"
+          return
+        fi
+      fi
+      sleep 0.1
+    done
+    cat "$OMAZEN_SURFACE_LOG" >&2 || true
+    fail "native surface checks failed ($1)"
+  }
+
+  wait_for_surface dark
+  write_colors dark '#44ccdd' '#374859' '#b4bccd' '#193249' '#0c1622' '#27394b' '#eeeedd' '#657789'
+  sync_provider
+  wait_for_surface alternate
+  write_colors light '#7a18ff' '#c9b4ff' '#6a5845' '#efe4d2' '#d6c5ad' '#fff7ea' '#241b12' '#8b7355'
+  sync_provider
+  wait_for_surface light
+  OMAZEN_STATE_DIR="$STATE_DIR" "$OMAZEN_BIN" disable >/dev/null
+  wait_for_surface disabled
+  OMAZEN_STATE_DIR="$STATE_DIR" OMAZEN_ACTIVE_COLORS="$COLORS_FILE" "$OMAZEN_BIN" enable >/dev/null
+  wait_for_surface reenabled
+  exit 0
+fi
 
 zen-browser --new-instance --profile "$PROFILE" >"$TEST_ROOT/zen.log" 2>&1 &
 LAUNCHER_PID=$!

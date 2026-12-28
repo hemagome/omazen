@@ -4,6 +4,15 @@ All notable changes to Omazen are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Apply the palette to native Zen Settings, its dialogs, About, the Boost
+  editor, sharing dialogs and link cards. Extend coverage to Integrations,
+  Library media controls, browser toolbars and address bar suggestions.
+- Compare packaged Zen styles and native windows with a reviewed inventory.
+  Exercise computed colors in disposable headless profiles during CI and local
+  release validation.
+
 ### Fixed
 
 - Discover native Zen profiles in `$XDG_CONFIG_HOME/zen` and `~/.zen` as well

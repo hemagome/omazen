@@ -51,10 +51,26 @@
     "chrome://global/content/print.html",
     "chrome://global/content/translations/about-translations.html",
   ]);
+  const ZEN_WINDOWS = "chrome://browser/content/zen-components/windows/";
+  const SETTINGS_URI = ZEN_WINDOWS + "zen-settings-window.xhtml";
+  const SHARE_DIALOGS = new Set([
+    ZEN_WINDOWS + "zen-share-confirm.xhtml",
+    ZEN_WINDOWS + "zen-boost-share.xhtml",
+    ZEN_WINDOWS + "zen-boost-receive.xhtml",
+  ]);
+  const SETTINGS_DIALOGS = new Set([
+    "chrome://browser/content/preferences/dialogs/containers.xhtml",
+    "chrome://browser/content/preferences/dialogs/languages.xhtml",
+    "chrome://browser/content/preferences/dialogs/translations.xhtml",
+    "chrome://browser/content/search/addEngine.xhtml",
+    "chrome://mozapps/content/update/history.xhtml",
+  ]);
   const AUXILIARY_WINDOW_TYPES = Object.freeze({
-    "Browser:About": ABOUT_DIALOG_URI,
-    "Places:Organizer": PLACES_ORGANIZER_URI,
-    "devtools:toolbox": DEVTOOLS_TOOLBOX_URI,
+    "Browser:About": [ABOUT_DIALOG_URI, ZEN_WINDOWS + "zen-about.xhtml"],
+    "Zen:Settings": [SETTINGS_URI],
+    "Zen:BoostEditor": [ZEN_WINDOWS + "zen-boost-editor.xhtml"],
+    "Places:Organizer": [PLACES_ORGANIZER_URI],
+    "devtools:toolbox": [DEVTOOLS_TOOLBOX_URI],
   });
   let paletteSignature = "";
   let disabledState = null;
@@ -331,11 +347,27 @@
   function applyToAuxiliaryWindow(auxiliaryWindow, palette, enabled) {
     const auxiliaryDocument = auxiliaryWindow?.document;
     const root = auxiliaryDocument?.documentElement;
-    const expectedUri = AUXILIARY_WINDOW_TYPES[root?.getAttribute("windowtype")];
-    if (!root || !expectedUri || auxiliaryWindow.location.href !== expectedUri) return;
+    const type = root?.getAttribute("windowtype");
+    const urls = AUXILIARY_WINDOW_TYPES[type];
+    if (!Array.isArray(urls) || !urls.includes(auxiliaryWindow.location.href)) return;
 
     ensureStyleLink(auxiliaryDocument, root, STYLE_ID, STYLE_URI);
     setRootPalette(root, palette, enabled);
+    if (type === "Zen:Settings") {
+      for (const frame of auxiliaryDocument.querySelectorAll("#zen-settings-dialog-stack .dialogFrame")) {
+        applyZenDialog(frame.contentDocument, palette, enabled);
+      }
+    }
+  }
+
+  function applyZenDialog(doc, palette, enabled) {
+    const uri = doc?.location?.href;
+    if (!SHARE_DIALOGS.has(uri) && !SETTINGS_DIALOGS.has(uri)) return;
+    const owner = doc.defaultView?.frameElement?.ownerDocument;
+    if (SHARE_DIALOGS.has(uri) ? owner !== document : owner?.location?.href !== SETTINGS_URI) return;
+    if (!doc.documentElement) return;
+    ensureStyleLink(doc, doc.documentElement, STYLE_ID, STYLE_URI);
+    setRootPalette(doc.documentElement, palette, enabled);
   }
 
   function writePalettePrefs(palette, enabled) {
@@ -405,7 +437,11 @@
     const contentDocument = frame?.contentDocument;
     const root = contentDocument?.documentElement;
     const uri = contentDocument?.location?.href;
-    if (!root || (!uri.startsWith(SPOTLIGHT_URI) && !uri.startsWith(COMMON_DIALOG_URI))) {
+    if (SHARE_DIALOGS.has(uri)) {
+      applyZenDialog(contentDocument, palette, enabled);
+      return;
+    }
+    if (!root || !uri || (!uri.startsWith(SPOTLIGHT_URI) && !uri.startsWith(COMMON_DIALOG_URI))) {
       return;
     }
     const wasEnabled = root.getAttribute("data-omazen-enabled") === "true";
@@ -603,10 +639,18 @@
       );
     },
   };
+  // A dialog frame can be reused without adding a browser node.
+  const dialogObserver = {
+    observe(doc) {
+      if (currentPalette && !disabledState) applyZenDialog(doc, currentPalette, true);
+    },
+  };
+  Services.obs.addObserver(dialogObserver, "chrome-document-loaded");
   Services.obs.addObserver(auxiliaryWindowObserver, "domwindowopened");
   window.addEventListener(
     "unload",
     () => {
+      Services.obs.removeObserver(dialogObserver, "chrome-document-loaded");
       Services.obs.removeObserver(auxiliaryWindowObserver, "domwindowopened");
       internalPageObserver?.disconnect();
       internalPageObserver = null;
