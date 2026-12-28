@@ -7,6 +7,7 @@ All notable changes to Omazen are documented here.
 ### Changed
 
 - Pin Rust 1.101.0 for development, installation and CI.
+- Update transitive dependencies to `block-buffer 0.12.3` and `libc 0.2.192`.
 - Recognize Zen 1.28b as validated on Omarchy 4.6.3 and use its verified
   archive in visual CI.
 - Reuse the palette line buffer, skip unrelated color assignments and borrow

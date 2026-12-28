@@ -9,13 +9,13 @@ dependency graph is:
 |---|---|---|
 | `sha2` | 0.11.3 | MIT OR Apache-2.0 |
 | `digest` | 0.11.3 | MIT OR Apache-2.0 |
-| `block-buffer` | 0.12.2 | MIT OR Apache-2.0 |
+| `block-buffer` | 0.12.3 | MIT OR Apache-2.0 |
 | `crypto-common` | 0.2.2 | MIT OR Apache-2.0 |
 | `hybrid-array` | 0.4.16 | MIT OR Apache-2.0 |
 | `typenum` | 1.20.1 | MIT OR Apache-2.0 |
 | `cpufeatures` | 0.3.2 | MIT OR Apache-2.0 |
 | `cfg-if` | 1.0.5 | MIT OR Apache-2.0 |
-| `libc` | 0.2.191 | MIT OR Apache-2.0 |
+| `libc` | 0.2.192 | MIT OR Apache-2.0 |
 | `const-oid` | 0.10.3 | Apache-2.0 OR MIT |
 
 The `0.11` migration replaces `generic-array` with `hybrid-array` for
@@ -26,9 +26,8 @@ formatted byte by byte as lowercase hexadecimal because the new array type
 does not implement `LowerHex`. Known SHA-256 vectors and lifecycle integrity
 checks cover the persisted hash format.
 
-All are compatible permissive licenses. On 2026-12-11 every locked package was
-checked against crates.io and is its latest published release; none declares a
-minimum Rust version above 1.88. Palette parsing, canonical
+Cargo metadata confirms that all locked dependencies use permissive licenses
+and require Rust 1.88 or earlier. Palette parsing, canonical
 serialization, path resolution, private directory creation and atomic rename
 continue to use the Rust standard library.
 
