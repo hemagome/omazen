@@ -4,6 +4,14 @@ All notable changes to Omazen are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- Pin Rust 1.101.0 for development, installation and CI.
+- Recognize Zen 1.28b as validated on Omarchy 4.6.3 and use its verified
+  archive in visual CI.
+- Reuse the palette line buffer, skip unrelated color assignments and borrow
+  bridge log fields in diagnostics. Stop scanning at the latest error or recovery.
+
 ## [1.6.5] - 2026-12-11
 
 ### Added

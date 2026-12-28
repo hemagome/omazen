@@ -33,7 +33,7 @@ jobs:
           package-manager-cache: false
 
       - name: Install pinned Rust toolchain
-        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy
+        run: rustup toolchain install 1.101.0 --profile minimal --component rustfmt,clippy
 
       - name: Install pinned static analyzers
         run: |
@@ -80,8 +80,8 @@ jobs:
 
       - name: Install verified Zen build
         env:
-          ZEN_VERSION: 1.26b
-          ZEN_SHA256: 2996c430c1d3e69cc0e18d562d42beaf10749a6b44c8f9104e145cee1e7f951d
+          ZEN_VERSION: 1.28b
+          ZEN_SHA256: 40c8bf8ca5027dec36fdaaacf455b773d1957685e8b5c620f2f5c3e15c596da4
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/zen.linux-x86_64.tar.xz"

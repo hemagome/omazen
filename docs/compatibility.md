@@ -29,11 +29,13 @@ Omarchy hook.
 
 | Target | Contract |
 |---|---|
+| Omarchy 4.6.3-1 / Quattro | Locally validated 2026-12-28 with native Zen 1.28b-1 |
 | Omarchy 4.6.1-1 / Quattro | Supported; locally validated 2026-12-11 with native Zen 1.26b-1 |
 | Omarchy 4.5.0-3 / Quattro RS | Previously validated 2026-11-12; remains in the supported 4.x line |
 | Omarchy 4.0.6 / Quattro | Previously validated 2026-10-30; remains in the supported 4.x line |
 | Omarchy 3.x and earlier | Incompatible; rejected by `omazen setup` and `omazen doctor` |
-| `zen-browser-bin 1.26b-1` | Supported; locally validated 2026-12-11 with Omarchy 4.6.1-1, including Little Zen windows; CI pin |
+| `zen-browser-bin 1.28b-1` | Locally validated 2026-12-28 with Omarchy 4.6.3-1. Current CI pin |
+| `zen-browser-bin 1.26b-1` | Supported; locally validated 2026-12-11 with Omarchy 4.6.1-1, including Little Zen windows |
 | `zen-browser-bin 1.24.2b-1` | Previously validated 2026-11-12; remains recognized as supported |
 | `zen-browser-bin 1.24b-1` | Previously validated 2026-10-30; remains recognized as supported |
 | Native `zen-browser-bin` Zen >= 1.20 | Compatibility candidate; `omazen doctor` warns unless it matches a fully validated version above |
@@ -41,17 +43,19 @@ Omarchy hook.
 
 The full live qualification was first performed on Omarchy `4.0.0-1`, then
 revalidated on Omarchy `4.0.6` with native Zen `1.24b` on 2026-10-30 and on
-Omarchy `4.5.0-3` with native Zen `1.24.2b-1` on 2026-11-12. The current
-environment, Omarchy `4.6.1-1` with native Zen `1.26b-1`, passed the
+Omarchy `4.5.0-3` with native Zen `1.24.2b-1` on 2026-11-12. Omarchy
+`4.6.1-1` with native Zen `1.26b-1` passed the
 rendered-pixel smoke and compositor-backed integration on 2026-12-11, including
 live dark-to-light changes and disable/enable. A dedicated disposable-profile
 probe also opened a Little Zen window and verified its computed colors and
 captures for dark, light and disabled states.
 
-Release `1.6.5` recognizes `1.24b`, `1.24.2b` and `1.26b` as fully validated
-and pins the verified CI browser archive to Zen `1.26b`. Previous CLI releases,
-including `1.6.4`, warn that Zen `1.26b` is a candidate and do not theme Little
-Zen windows correctly.
+The development CLI recognizes `1.24b`, `1.24.2b`, `1.26b` and `1.28b`.
+The released `1.6.5` CLI still warns about `1.28b`. The latest
+[local validation](validation.md) covered browser chrome, Settings and live
+palette changes. All 27 referenced `--zen-*` variables remain present across
+the 42 `zen-styles` CSS files in Zen `1.28b`.
+
 The candidate range is native `zen-browser-bin` Zen `>=1.20`; being in that
 range means setup may proceed, not that the version is stable or covered by the
 release guarantee.

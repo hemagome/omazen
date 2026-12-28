@@ -21,7 +21,7 @@ dependency graph is:
 The `0.11` migration replaces `generic-array` with `hybrid-array` for
 fixed-size cryptographic buffers and removes `version_check`. `const-oid` is
 pulled in by `digest` for algorithm object identifiers. `sha2 0.11.3` requires
-Rust 1.88, below the project's pinned 1.100.1 compiler. The hash result is now
+Rust 1.88, below the project's pinned 1.101.0 compiler. The hash result is now
 formatted byte by byte as lowercase hexadecimal because the new array type
 does not implement `LowerHex`. Known SHA-256 vectors and lifecycle integrity
 checks cover the persisted hash format.
@@ -32,7 +32,7 @@ minimum Rust version above 1.88. Palette parsing, canonical
 serialization, path resolution, private directory creation and atomic rename
 continue to use the Rust standard library.
 
-The compiler is pinned to Rust 1.100.1. Rust standard-library components are
+The compiler is pinned to Rust 1.101.0. Rust standard-library components are
 distributed under the Apache-2.0 and MIT licenses; those toolchain components
 are build inputs and the dynamically linked system C runtime remains supplied
 by the supported Omarchy system. Revisit this record before accepting every new

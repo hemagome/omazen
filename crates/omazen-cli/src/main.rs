@@ -613,7 +613,8 @@ fn report_log_fragment(paths: &RuntimePaths) -> String {
         .filter(|path| path.is_file())
         .cloned()
         .collect();
-    let lines = read_log_lines(&logs);
+    let contents = read_logs(&logs);
+    let lines: Vec<_> = contents.iter().flat_map(|text| text.lines()).collect();
     if lines.is_empty() {
         return "No bridge log events were available.\n".to_owned();
     }
@@ -863,7 +864,7 @@ fn doctor(json: bool) -> Result<(), String> {
     }
     let zen_version = detect_zen_version(&paths.zen_program_dir);
     match zen_version.as_deref() {
-        Some(version @ ("1.24b" | "1.24.2b" | "1.26b")) => {
+        Some(version @ ("1.24b" | "1.24.2b" | "1.26b" | "1.28b")) => {
             report.pass(format!("Zen {version} (fully validated version)"))
         }
         Some(version) if version_at_least(version, "1.20") => report.warn(format!(
@@ -942,16 +943,16 @@ fn doctor(json: bool) -> Result<(), String> {
         .filter(|path| path.is_file())
         .cloned()
         .collect();
-    let log_lines = read_log_lines(&logs);
+    let contents = read_logs(&logs);
+    let log_lines: Vec<_> = contents.iter().flat_map(|text| text.lines()).collect();
     let bridge_version =
         latest_field_line(&log_lines, "BRIDGE_LOADED version=", "version=").unwrap_or_default();
     let bridge_timestamp = log_lines
         .iter()
-        .filter(|line| timestamp_prefix(line).is_some())
-        .filter_map(|line| timestamp_prefix(line).map(str::to_owned))
+        .filter_map(|line| timestamp_prefix(line))
         .next_back()
         .unwrap_or_default();
-    let bridge_age = timestamp_age_seconds(&bridge_timestamp);
+    let bridge_age = timestamp_age_seconds(bridge_timestamp);
     if bridge_version == VERSION.trim_end() {
         report.pass(format!("bridge {bridge_version} has loaded in Zen"));
     } else if bridge_version.is_empty() {
@@ -971,31 +972,31 @@ fn doctor(json: bool) -> Result<(), String> {
         let mode = palette_json_value(&palette_text, "mode").unwrap_or_default();
         match latest_event(&log_lines, "PALETTE_APPLIED") {
             Some(event)
-                if event.get("accent").map(String::as_str) == Some(accent.as_str())
-                    && event.get("mode").map(String::as_str) == Some(mode.as_str()) =>
+                if event.get("accent").copied() == Some(accent.as_str())
+                    && event.get("mode").copied() == Some(mode.as_str()) =>
             {
                 report.pass(format!(
                     "bridge applied current palette accent={accent} mode={mode} profile={}",
-                    event.get("profile").map(String::as_str).unwrap_or("legacy")
+                    event.get("profile").copied().unwrap_or("legacy")
                 ));
             }
             Some(event) => report.fail(format!(
                 "bridge palette is stale: applied accent={} mode={}; current accent={accent} mode={mode}",
-                event.get("accent").map(String::as_str).unwrap_or(""),
-                event.get("mode").map(String::as_str).unwrap_or("")
+                event.get("accent").copied().unwrap_or(""),
+                event.get("mode").copied().unwrap_or("")
             )),
             None => report.warn("bridge has not logged a palette application for the current palette yet"),
         }
         match latest_event(&log_lines, "CHROME_CSS_APPLIED") {
-            Some(event) if event.get("primary").map(String::as_str) == Some(accent.as_str()) => {
+            Some(event) if event.get("primary").copied() == Some(accent.as_str()) => {
                 report.pass(format!(
                     "bridge CSS exposes current primary color {accent} profile={}",
-                    event.get("profile").map(String::as_str).unwrap_or("legacy")
+                    event.get("profile").copied().unwrap_or("legacy")
                 ));
             }
             Some(event) => report.fail(format!(
                 "bridge CSS is stale: applied primary={}; current accent={accent}",
-                event.get("primary").map(String::as_str).unwrap_or("")
+                event.get("primary").copied().unwrap_or("")
             )),
             None => report
                 .warn("bridge has not logged a successful CSS probe for the current palette yet"),
@@ -1037,8 +1038,8 @@ fn doctor(json: bool) -> Result<(), String> {
             zen_version.as_deref().unwrap_or("unknown"),
             provider,
             &profiles,
-            &bridge_version,
-            &bridge_timestamp,
+            bridge_version,
+            bridge_timestamp,
             bridge_age,
             &logs,
         );
@@ -1263,11 +1264,10 @@ fn palette_diagnosis(paths: &RuntimePaths) -> Result<(), String> {
     Ok(())
 }
 
-fn read_log_lines(paths: &[PathBuf]) -> Vec<String> {
+fn read_logs(paths: &[PathBuf]) -> Vec<String> {
     paths
         .iter()
         .filter_map(|path| fs::read_to_string(path).ok())
-        .flat_map(|text| text.lines().map(str::to_owned).collect::<Vec<_>>())
         .collect()
 }
 
@@ -1276,48 +1276,45 @@ fn timestamp_prefix(line: &str) -> Option<&str> {
     (value.len() >= 20 && value.as_bytes().get(4) == Some(&b'-')).then_some(value)
 }
 
-fn latest_field_line(lines: &[String], marker: &str, field: &str) -> Option<String> {
+fn latest_field_line<'a>(lines: &[&'a str], marker: &str, field: &str) -> Option<&'a str> {
     lines
         .iter()
         .filter(|line| line.contains(marker))
         .filter_map(|line| {
             line.split_whitespace()
-                .find_map(|item| item.strip_prefix(field).map(str::to_owned))
+                .find_map(|item| item.strip_prefix(field))
         })
         .next_back()
 }
 
-fn latest_event(lines: &[String], marker: &str) -> Option<HashMap<String, String>> {
-    lines
-        .iter()
-        .filter(|line| line.contains(&format!("[INFO] {marker} ")))
-        .map(|line| {
-            line.split_whitespace()
-                .filter_map(|item| item.split_once('='))
-                .map(|(key, value)| (key.to_owned(), value.to_owned()))
-                .collect()
-        })
-        .next_back()
+fn latest_event<'a>(lines: &[&'a str], marker: &str) -> Option<HashMap<&'a str, &'a str>> {
+    let marker = format!("[INFO] {marker} ");
+    let line = lines.iter().rfind(|line| line.contains(&marker))?;
+    Some(
+        line.split_whitespace()
+            .filter_map(|item| item.split_once('='))
+            .collect(),
+    )
 }
 
-fn current_bridge_error(lines: &[String]) -> Option<String> {
-    let mut error = None;
-    for line in lines {
+fn current_bridge_error<'a>(lines: &[&'a str]) -> Option<&'a str> {
+    for &line in lines.iter().rev() {
         if line.contains("[ERROR]") {
-            error = Some(line.clone());
-        } else if [
-            "BRIDGE_LOADED",
-            "PALETTE_APPLIED",
-            "CHROME_CSS_APPLIED",
-            "DISABLED",
+            return Some(line);
+        }
+        if [
+            "[INFO] BRIDGE_LOADED",
+            "[INFO] PALETTE_APPLIED",
+            "[INFO] CHROME_CSS_APPLIED",
+            "[INFO] DISABLED",
         ]
         .iter()
-        .any(|event| line.contains(&format!("[INFO] {event}")))
+        .any(|event| line.contains(event))
         {
-            error = None;
+            break;
         }
     }
-    error
+    None
 }
 
 fn timestamp_age_seconds(timestamp: &str) -> Option<u64> {
@@ -2499,22 +2496,7 @@ fn ensure_state_dirs(state_dir: &Path) -> io::Result<()> {
 
 fn parse_colors_file(path: &Path) -> Result<Palette, ()> {
     let file = File::open(path).map_err(|_| ())?;
-    let mut values = HashMap::new();
-    for line in BufReader::new(file).split(b'\n') {
-        let mut line = line.map_err(|_| ())?;
-        if line.last() == Some(&b'\r') {
-            line.pop();
-        }
-        if let Some((key, value)) = parse_assignment(&line) {
-            values.insert(key, value);
-        }
-    }
-
-    let mode = required(&values, "mode")?;
-    if mode != "dark" && mode != "light" {
-        return Err(());
-    }
-    for key in [
+    const COLORS: [&str; 7] = [
         "accent",
         "selection",
         "muted",
@@ -2522,7 +2504,24 @@ fn parse_colors_file(path: &Path) -> Result<Palette, ()> {
         "dark_background",
         "lighter_background",
         "foreground",
-    ] {
+    ];
+    let mut values = HashMap::with_capacity(COLORS.len() + 2);
+    let mut reader = BufReader::new(file);
+    let mut line = Vec::new();
+    while reader.read_until(b'\n', &mut line).map_err(|_| ())? != 0 {
+        if let Some((key, value)) = parse_assignment(&line)
+            && (matches!(key, "mode" | "active_border_color") || COLORS.contains(&key))
+        {
+            values.insert(key.to_owned(), value.to_owned());
+        }
+        line.clear();
+    }
+
+    let mode = required(&values, "mode")?;
+    if mode != "dark" && mode != "light" {
+        return Err(());
+    }
+    for key in COLORS {
         if !is_color(required(&values, key)?) {
             return Err(());
         }
@@ -2554,7 +2553,7 @@ fn is_space(byte: u8) -> bool {
     matches!(byte, b' ' | b'\t' | 0x0b | 0x0c | b'\r' | b'\n')
 }
 
-fn parse_assignment(line: &[u8]) -> Option<(String, String)> {
+fn parse_assignment(line: &[u8]) -> Option<(&str, &str)> {
     let mut index = 0;
     while index < line.len() && is_space(line[index]) {
         index += 1;
@@ -2599,8 +2598,8 @@ fn parse_assignment(line: &[u8]) -> Option<(String, String)> {
     if index < line.len() && line[index] != b'#' {
         return None;
     }
-    let key = String::from_utf8(line[key_start..key_end].to_vec()).ok()?;
-    let value = String::from_utf8(line[value_start..value_end].to_vec()).ok()?;
+    let key = str::from_utf8(&line[key_start..key_end]).ok()?;
+    let value = str::from_utf8(&line[value_start..value_end]).ok()?;
     Some((key, value))
 }
 
@@ -2732,10 +2731,18 @@ mod tests {
     }
 
     #[test]
+    fn latest_error_survives_only_until_recovery() {
+        let mut lines = vec!["[ERROR] old", "[INFO] DISABLED", "[INFO] unrelated"];
+        assert_eq!(super::current_bridge_error(&lines), None);
+        lines.extend(["[ERROR] new", "[INFO] unrelated"]);
+        assert_eq!(super::current_bridge_error(&lines), Some("[ERROR] new"));
+    }
+
+    #[test]
     fn assignment_contract() {
         assert_eq!(
             parse_assignment(b"  accent = \"#AABBCC\" # comment"),
-            Some(("accent".to_owned(), "#AABBCC".to_owned()))
+            Some(("accent", "#AABBCC"))
         );
         assert_eq!(parse_assignment(b"accent = bare"), None);
         assert_eq!(parse_assignment(b"accent = \"#112233\" trailing"), None);

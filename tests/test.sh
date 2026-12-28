@@ -57,8 +57,8 @@ cat >"$FAKE_OS_RELEASE" <<'EOF'
 NAME="Omarchy"
 PRETTY_NAME="Omarchy"
 ID=omarchy
-VERSION_ID="4.0.1"
-BUILD_ID="4.0.1"
+VERSION_ID="4.6.3"
+BUILD_ID="4.6.3"
 EOF
 cat >"$FAKE_OLD_OS_RELEASE" <<'EOF'
 NAME="Omarchy"
@@ -162,9 +162,9 @@ assert_same_hash \
 assert_file "$FAKE_HOOKS/theme-set.d/theme-set"
 status_output=$(run_omazen status)
 grep -Fq "Omazen: $OMAZEN_VERSION" <<<"$status_output" || fail "reported package version"
-grep -Fq 'OS: Omarchy 4.0.1 (omarchy)' <<<"$status_output" || fail "reported supported platform"
+grep -Fq 'OS: Omarchy 4.6.3 (omarchy)' <<<"$status_output" || fail "reported supported platform"
 doctor_output=$(run_omazen doctor)
-grep -Fq '[PASS] supported platform: Omarchy 4.0.1 (omarchy)' <<<"$doctor_output" || \
+grep -Fq '[PASS] supported platform: Omarchy 4.6.3 (omarchy)' <<<"$doctor_output" || \
   fail "doctor reported supported platform"
 pass "status and doctor report the supported platform"
 
@@ -176,7 +176,7 @@ printf '%s\n' "$doctor_json" | node -e '
 ' || fail "doctor JSON report shape"
 pass "doctor emits a structured JSON report"
 
-for version in 1.24b 1.24.2b 1.26b; do
+for version in 1.24b 1.24.2b 1.26b 1.28b; do
   printf '[App]\nVersion=%s\n' "$version" >"$FAKE_ZEN/application.ini"
   version_doctor=$(run_omazen doctor)
   grep -Fq "[PASS] Zen $version (fully validated version)" <<<"$version_doctor" || \

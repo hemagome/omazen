@@ -1,5 +1,26 @@
 # Release validation report
 
+## Unreleased validation on 2026-12-28
+
+Omarchy `4.6.3-1` with native `zen-browser-bin 1.28b-1` (build
+`20261222114315`, x86-64) passed the local release gate with Rust `1.101.0`
+and the committed dependency lock. The contrast checks passed with seven
+non-blocking warning groups. The rendered-pixel test and disposable Zen
+profile under Hyprland covered chrome, Settings, live dark-to-light changes and disabling
+and re-enabling the palette. Little Zen was not separately retested.
+The candidate CLI reported 27 passing checks on the installed system.
+The CI archive digest comes from the GitHub release asset metadata for
+`zen.linux-x86_64.tar.xz`. Local visual tests used the Arch package.
+
+A local diagnostic benchmark compared `5c52c7f` with the candidate using
+the same Rust 1.101.0 release profile and lockfile. Each of `bridge.log.1`
+and `bridge.log` contained 1,600 synthetic `PALETTE_APPLIED` lines in a
+temporary state directory with an isolated home. After 10 warmups, 100
+alternating measurements per binary gave median wall times of 1.34 ms and
+0.84 ms respectively for `doctor`, including process startup. This measures
+diagnostics with nearly full logs and an incomplete installation. It does
+not measure live theme switching.
+
 ## 1.6.5 local deployment
 
 Date: 2026-12-11 (America/Mexico_City; logs use UTC)
