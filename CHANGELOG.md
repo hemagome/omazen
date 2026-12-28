@@ -4,28 +4,41 @@ All notable changes to Omazen are documented here.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-28
+
+Omazen now follows your Omarchy palette in Zen’s native Settings and About
+windows. This release also fixes installation for profiles stored in `~/.zen`.
+
 ### Added
 
-- Apply the palette to native Zen Settings, its dialogs, About, the Boost
-  editor, sharing dialogs and link cards. Extend coverage to Integrations,
-  Library media controls, browser toolbars and address bar suggestions.
-- Compare packaged Zen styles and native windows with a reviewed inventory.
-  Exercise computed colors in disposable headless profiles during CI and local
-  release validation.
+- Theme native Settings, keyboard shortcuts, supported subdialogs, About, the
+  Boost editor, sharing dialogs and link cards. Extend palette coverage to
+  Integrations, Library media controls, browser toolbars and address bar results.
+- Check packaged Zen styles and native windows against a reviewed inventory.
+  CI and the local release gate now test computed colors with two dark palettes,
+  a light palette, disable and re-enable.
 
 ### Fixed
 
-- Discover native Zen profiles in `$XDG_CONFIG_HOME/zen` and `~/.zen` as well
-  as `~/.config/zen` ([#7](https://github.com/hemagome/omazen/issues/7)).
+- Discover profiles in `$XDG_CONFIG_HOME/zen` and `~/.zen` as well as
+  `~/.config/zen`. Explicit overrides still take priority. Omazen uses one
+  registry per invocation ([#7](https://github.com/hemagome/omazen/issues/7)).
 
 ### Changed
 
-- Pin Rust 1.101.0 for development, installation and CI.
-- Update transitive dependencies to `block-buffer 0.12.3` and `libc 0.2.192`.
-- Recognize Zen 1.28b as validated on Omarchy 4.6.3 and use its verified
-  archive in visual CI.
-- Reuse the palette line buffer, skip unrelated color assignments and borrow
-  bridge log fields in diagnostics. Stop scanning at the latest error or recovery.
+- Validate native Zen `1.28b` on Omarchy `4.6.3` and pin the verified Zen
+  archive in visual CI. Keep support for `1.24b`, `1.24.2b` and `1.26b`.
+- Reduce allocations when reading palettes and diagnostics. Search bridge
+  logs backwards and stop at the latest error or recovery event.
+- Pin Rust `1.101.0` for source builds and CI. Update `block-buffer` to
+  `0.12.3` and `libc` to `0.2.192`.
+
+### Upgrade
+
+Close Zen, verify the Linux x86-64 archive against its SHA-256 sidecar,
+extract it and run `./install.sh` from the extracted directory. Reopen Zen
+and run `omazen doctor`. The archive includes the CLI, so Rust is optional
+for end users.
 
 ## [1.6.5] - 2026-12-11
 

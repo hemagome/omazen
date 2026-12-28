@@ -10,8 +10,9 @@ security-conscious privileged bridge.
 ## Features
 
 - Applies active Omarchy palette changes to open Zen windows without a restart.
-- Themes browser chrome and supported internal pages while leaving ordinary web
-  content alone.
+- Themes native Zen Settings, About, Boost and sharing dialogs, address bar
+  results and supported internal pages. Web pages keep their own colors
+  apart from the scrollbar styling.
 - Uses no runtime downloads, local server or page-exposed API, and provides
   ownership-aware setup, diagnostics and uninstall.
 
@@ -26,7 +27,12 @@ validated versions and known boundaries.
 > Omazen installs privileged browser code. Review the
 > [security model](docs/security.md) before installing it.
 
-## Install
+## Install or upgrade
+
+Start Zen once to create a profile before a first installation. Omazen looks
+for `profiles.ini` in `$XDG_CONFIG_HOME/zen` (absolute XDG paths only),
+`~/.config/zen`, then `~/.zen`. If you keep several registries, see
+[profile selection](docs/rust-current-runtime.md#profiles-installation-and-ownership).
 
 Download the Linux x86-64 archive and its `.sha256` sidecar from the
 [latest release](https://github.com/hemagome/omazen/releases/latest). Close Zen,

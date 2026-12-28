@@ -1,5 +1,29 @@
 # Release validation report
 
+## 1.7.0 release validation on 2026-12-28
+
+The full local release gate passed on Omarchy 4.6.3-1 and native Zen
+1.28b-1 with Rust 1.101.0. All critical contrast checks passed across 25
+palettes. Seven advisory groups remain for muted text, accent text and
+scrollbars. The headless surface checks and Hyprland screenshot comparisons
+passed, including live palette changes, disable and re-enable.
+
+A disposable home and one empty Zen profile exercised an upgrade from the
+1.6.5 release binary to 1.7.0 using the installed native program loader.
+The installer retained one timestamped application backup and replaced
+both owned versioned stylesheets. After startup the log recorded
+`BRIDGE_LOADED version=1.7.0`, `WATCHER_READY backend=inotify`,
+`PALETTE_APPLIED` and `CHROME_CSS_APPLIED` with the Jade Horse accent
+`#8bcbb1`. Both doctor formats passed with zero failures and zero warnings
+(21 checks for this single profile).
+
+A temporary probe confirmed the active scope and accent in the Places
+Library, Passwords and Developer Tools debugging page, plus the Print and
+common dialog documents loaded in isolated frames. Passwords and debugging
+also reported the versioned 1.7.0 content stylesheet. These checks verified
+palette propagation without entering credentials, printing or submitting a
+dialog. The probe was confined to the disposable profile.
+
 ## Native Zen surface validation on 2026-12-28
 
 The Arch installation and the SHA-256 verified Linux x86-64 CI archive of
@@ -23,7 +47,7 @@ Boost editing workflow and actual link sharing were not exercised end to
 end. The existing compositor-backed test separately checks
 `about:preferences` and surrounding chrome.
 
-## Unreleased validation on 2026-12-28
+## Pre-release CLI validation on 2026-12-28
 
 Omarchy `4.6.3-1` with native `zen-browser-bin 1.28b-1` (build
 `20261222114315`, x86-64) passed the local release gate with Rust `1.101.0`

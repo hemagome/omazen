@@ -1,6 +1,6 @@
 # Release checklist
 
-Use this checklist from a clean `main` worktree for the local `1.6.5` release
+Use this checklist from a clean `main` worktree for the local `1.7.0` release
 candidate.
 
 ## Automated gate
@@ -16,6 +16,8 @@ tests/release-gate.sh
 
 The gate installs the pinned analyzers, runs static analysis, validates the
 release consistency and palette contrast, exercises the disposable lifecycle,
+checks the [packaged Zen inventory](compatibility.md#selector-maintenance)
+with Python 3, runs native window checks in a headless Zen profile,
 renders the visual smoke fixture with Zen, and checks repository whitespace. On
 a Wayland session with Hyprland and ImageMagick it also boots a disposable real
 Zen profile to
@@ -37,8 +39,8 @@ SHA-256 sidecar. `install.sh` places that payload directly at `bin/omazen`.
 3. Reopen Zen once so fx-autoconfig loads the new bridge and shared module.
 4. Run `omazen doctor` and `omazen doctor --json`; require zero failures and
    zero warnings in both reports. Save the JSON report for the test record:
-   `omazen doctor --json > /tmp/omazen-1.6.5-doctor.json`.
-5. Confirm `bridge.log` contains `BRIDGE_LOADED version=1.6.5`,
+   `omazen doctor --json > /tmp/omazen-1.7.0-doctor.json`.
+5. Confirm `bridge.log` contains `BRIDGE_LOADED version=1.7.0`,
    `WATCHER_READY backend=inotify`, a successful `PALETTE_APPLIED`, and no
    current error or `WATCHER_FALLBACK` after watcher startup.
 6. Exercise dark/light theme changes, disable/enable and Settings. For changes

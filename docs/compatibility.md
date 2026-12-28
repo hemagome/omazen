@@ -50,8 +50,8 @@ live dark-to-light changes and disable/enable. A dedicated disposable-profile
 probe also opened a Little Zen window and verified its computed colors and
 captures for dark, light and disabled states.
 
-The development CLI recognizes `1.24b`, `1.24.2b`, `1.26b` and `1.28b`.
-The released `1.6.5` CLI still warns about `1.28b`. The latest
+Omazen `1.7.0` recognizes `1.24b`, `1.24.2b`, `1.26b` and `1.28b`.
+Omazen `1.6.5` reports `1.28b` as a candidate. The latest
 [local validation](validation.md) covered browser chrome, Settings and live
 palette changes. The [selector audit](#selector-maintenance) checks 95
 `--zen-*` names in the current development stylesheets against Zen `1.28b`.
