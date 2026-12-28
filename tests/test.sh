@@ -142,6 +142,58 @@ run_persisted_omazen() {
   "$OMAZEN_BIN" "$@"
 }
 
+# Issue #7: exercise discovery without the explicit config root used by run_omazen.
+(
+  home="$TEST_ROOT/discovery"
+  legacy="$home/.zen"
+  standard="$home/.config/zen"
+  xdg="$home/custom config/zen"
+  bridge=chrome/JS/omazen-bridge.uc.js
+  export OMAZEN_HOME_DIR="$home" OMAZEN_STATE_DIR="$home/state"
+  export OMAZEN_TESTING=1 OMAZEN_SKIP_PACKAGE_CHECK=1 OMAZEN_OS_RELEASE_FILE="$FAKE_OS_RELEASE"
+  export OMAZEN_ZEN_PROGRAM_DIR="$home/program" OMAZEN_HOOKS_DIR="$home/hooks"
+  export OMAZEN_ACTIVE_COLORS="$FAKE_COLORS" XDG_CONFIG_HOME="$home/custom config"
+  unset OMAZEN_PROFILE OMAZEN_ZEN_CONFIG_DIR
+  mkdir -p "$home/program/defaults/pref" "$standard" "$xdg" "$legacy/abc.Test Profile/chrome"
+  printf '[App]\nVersion=1.26b\n' >"$home/program/application.ini"
+  cp "$FAKE_CONFIG/profiles.ini" "$legacy/profiles.ini"
+  ln -s "$home/program" "$legacy/escape"
+  printf '[Profile1]\nIsRelative=1\nPath=escape\n' >>"$legacy/profiles.ini"
+
+  "$OMAZEN_BIN" setup >/dev/null
+  assert_file "$legacy/abc.Test Profile/$bridge"
+  assert_absent "$home/program/$bridge"
+  "$OMAZEN_BIN" doctor >/dev/null
+  "$OMAZEN_BIN" uninstall >/dev/null
+  assert_absent "$legacy/abc.Test Profile/$bridge"
+
+  mkdir -p "$standard/abc.Test Profile" "$xdg/abc.Test Profile"
+  cp "$FAKE_CONFIG/profiles.ini" "$standard/profiles.ini"
+  "$OMAZEN_BIN" setup >/dev/null
+  assert_file "$standard/abc.Test Profile/$bridge"
+  assert_absent "$legacy/abc.Test Profile/$bridge"
+
+  printf '[Profile0]\nIsRelative=1\nPath=missing\n' >"$xdg/profiles.ini"
+  if "$OMAZEN_BIN" setup >/dev/null 2>&1; then
+    fail "invalid profiles in the selected registry must not trigger a different installation"
+  fi
+  cp "$FAKE_CONFIG/profiles.ini" "$xdg/profiles.ini"
+  "$OMAZEN_BIN" setup >/dev/null
+  assert_file "$xdg/abc.Test Profile/$bridge"
+  assert_absent "$legacy/abc.Test Profile/$bridge"
+  OMAZEN_ZEN_CONFIG_DIR="$legacy" "$OMAZEN_BIN" setup >/dev/null
+  assert_file "$legacy/abc.Test Profile/$bridge"
+
+  export OMAZEN_ZEN_CONFIG_DIR="$home/missing"
+  if "$OMAZEN_BIN" setup >/dev/null 2>&1; then
+    fail "missing explicit Zen config must not fall back to automatic discovery"
+  fi
+  mkdir -p "$home/direct"
+  OMAZEN_PROFILE="$home/direct" "$OMAZEN_BIN" setup >/dev/null
+  assert_file "$home/direct/$bridge"
+)
+pass "Zen profile discovery respects explicit overrides, XDG, standard and legacy roots"
+
 run_omazen setup >/dev/null
 assert_file "$FAKE_STATE/palette.json"
 assert_file "$FAKE_ZEN/config.js"

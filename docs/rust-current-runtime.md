@@ -86,8 +86,15 @@ the bridge.
 
 ## Profiles, installation, and ownership
 
-Profiles come from an explicit `OMAZEN_PROFILE` or `profiles.ini`. Relative
-entries are constrained to the canonical Zen configuration root; escaping paths
+An explicit `OMAZEN_PROFILE` selects a single profile. Otherwise,
+`OMAZEN_ZEN_CONFIG_DIR` selects the directory containing `profiles.ini`.
+Neither override falls back to other locations if invalid.
+
+Without overrides, Omazen uses the first existing `profiles.ini` under
+`$XDG_CONFIG_HOME/zen` (absolute XDG paths only), `~/.config/zen`, then
+`~/.zen`. An empty directory does not block discovery. An existing registry
+with no valid profiles stops discovery to avoid modifying another installation.
+Relative entries are constrained to the canonical Zen configuration root; escaping paths
 are ignored. Omazen supports Omarchy Quattro and native `zen-browser-bin`,
 refuses a conflicting autoconfig installation, and requires compatible
 fx-autoconfig program and profile components.

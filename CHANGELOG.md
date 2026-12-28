@@ -4,6 +4,11 @@ All notable changes to Omazen are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Discover native Zen profiles in `$XDG_CONFIG_HOME/zen` and `~/.zen` as well
+  as `~/.config/zen` ([#7](https://github.com/hemagome/omazen/issues/7)).
+
 ### Changed
 
 - Pin Rust 1.101.0 for development, installation and CI.

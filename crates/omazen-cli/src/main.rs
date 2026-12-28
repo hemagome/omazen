@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // See NOTICE for the required Omazen project attribution terms.
 
+use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::env;
 use std::ffi::{OsStr, OsString};
@@ -25,7 +26,7 @@ struct RuntimePaths {
     bridge_log_archive: PathBuf,
     active_colors: PathBuf,
     skip_theme_hook: bool,
-    zen_config_dir: PathBuf,
+    zen_config_dir: OnceCell<PathBuf>,
     zen_program_dir: PathBuf,
     os_release_file: PathBuf,
     hooks_dir: PathBuf,
@@ -218,9 +219,6 @@ fn runtime_paths() -> Result<RuntimePaths, String> {
         .or_else(|| read_private_state_line(&active_colors_file))
         .map(PathBuf::from)
         .unwrap_or_else(|| xdg_state.join("omarchy/current/theme/colors.toml"));
-    let zen_config_dir = nonempty_env("OMAZEN_ZEN_CONFIG_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(&home_dir).join(".config/zen"));
     let zen_program_dir = nonempty_env("OMAZEN_ZEN_PROGRAM_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("/opt/zen-browser-bin"));
@@ -259,7 +257,7 @@ fn runtime_paths() -> Result<RuntimePaths, String> {
         state_dir: state_dir.clone(),
         active_colors,
         skip_theme_hook: provider_mode == OsStr::new("1"),
-        zen_config_dir,
+        zen_config_dir: OnceCell::new(),
         zen_program_dir,
         os_release_file,
         hooks_dir,
@@ -505,9 +503,9 @@ fn sanitize_report_text(text: &str, paths: &RuntimePaths) -> String {
 
 fn sanitize_configured_paths(mut text: String, paths: &RuntimePaths) -> String {
     for (path, replacement) in [
-        (&paths.state_dir, "$OMAZEN_STATE_DIR"),
+        (paths.state_dir.as_path(), "$OMAZEN_STATE_DIR"),
         (&paths.active_colors, "$OMAZEN_ACTIVE_COLORS"),
-        (&paths.zen_config_dir, "$ZEN_CONFIG_DIR"),
+        (paths.zen_config_dir(), "$ZEN_CONFIG_DIR"),
         (&paths.zen_program_dir, "$ZEN_PROGRAM_DIR"),
         (&paths.hooks_dir, "$OMAZEN_HOOKS_DIR"),
         (&paths.omarchy_state_dir, "$OMARCHY_STATE_DIR"),
@@ -1511,6 +1509,27 @@ fn detect_zen_version(program_dir: &Path) -> Option<String> {
         .map(str::to_owned)
 }
 
+impl RuntimePaths {
+    // Resolve once per command, without probing browser files during palette sync.
+    fn zen_config_dir(&self) -> &Path {
+        self.zen_config_dir.get_or_init(|| {
+            if let Some(dir) = nonempty_env("OMAZEN_ZEN_CONFIG_DIR") {
+                return PathBuf::from(dir);
+            }
+            let standard = self.home_dir.join(".config/zen");
+            let xdg = nonempty_env("XDG_CONFIG_HOME")
+                .map(PathBuf::from)
+                .filter(|dir| dir.is_absolute())
+                .map(|dir| dir.join("zen"));
+            // Select a single registry. Never merge profiles from different installations.
+            xdg.into_iter()
+                .chain([standard.clone(), self.home_dir.join(".zen")])
+                .find(|dir| dir.join("profiles.ini").is_file())
+                .unwrap_or(standard)
+        })
+    }
+}
+
 fn zen_profiles(paths: &RuntimePaths) -> Vec<PathBuf> {
     if let Some(profile) = nonempty_env("OMAZEN_PROFILE") {
         let profile = PathBuf::from(profile);
@@ -1520,11 +1539,11 @@ fn zen_profiles(paths: &RuntimePaths) -> Vec<PathBuf> {
             .into_iter()
             .collect();
     }
-    let Ok(text) = fs::read_to_string(paths.zen_config_dir.join("profiles.ini")) else {
+    let config = paths.zen_config_dir();
+    let Ok(text) = fs::read_to_string(config.join("profiles.ini")) else {
         return Vec::new();
     };
-    let config_canonical =
-        fs::canonicalize(&paths.zen_config_dir).unwrap_or_else(|_| paths.zen_config_dir.clone());
+    let config_canonical = fs::canonicalize(config).unwrap_or_else(|_| config.to_path_buf());
     let mut profiles = Vec::new();
     let mut section = String::new();
     let mut relative = false;
@@ -1537,7 +1556,7 @@ fn zen_profiles(paths: &RuntimePaths) -> Vec<PathBuf> {
             return;
         }
         let candidate = if relative {
-            paths.zen_config_dir.join(raw)
+            config.join(raw)
         } else {
             PathBuf::from(raw)
         };
@@ -1731,7 +1750,7 @@ fn setup() -> Result<(), String> {
     if profiles.is_empty() {
         return Err(format!(
             "no Zen profiles found in {}/profiles.ini",
-            paths.zen_config_dir.display()
+            paths.zen_config_dir().display()
         ));
     }
 
